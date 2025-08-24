@@ -1,0 +1,12 @@
+ALTER TABLE tambon
+    ADD COLUMN coordinate POINT SRID 4326 AFTER `LONG`;
+
+UPDATE tambon
+SET coordinate = ST_PointFromText(CONCAT('POINT(', `LAT`, ' ', `LONG`, ')'), 4326)
+WHERE `LAT` IS NOT NULL AND `LONG` IS NOT NULL;
+
+ALTER TABLE tambon
+    MODIFY COLUMN coordinate POINT SRID 4326 NOT NULL;
+
+ALTER TABLE tambon
+    ADD SPATIAL INDEX(coordinate);
